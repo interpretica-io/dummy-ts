@@ -68,6 +68,17 @@ RUN apt-get update && \
         tcl-dev \
         wget
 
+# Node.js 20 and Playwright with Chromium for tsf-playwright. The
+# browsers go to a world-readable directory: the agent runs as the
+# mounted user, not as root.
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright/browsers
+RUN mkdir -p /opt/playwright && cd /opt/playwright && \
+    npm init -y >/dev/null && npm install playwright@1.63.0 && \
+    npx playwright install --with-deps chromium && \
+    chmod -R a+rX /opt/playwright
+
 RUN echo "${USER} ALL=NOPASSWD: ALL" >> /etc/sudoers
 
 RUN if [ "$DOCKER_GID" != "${GID}" ] ; then groupadd --gid ${GID} ${USER} ; fi
