@@ -55,5 +55,12 @@
         <run>
             <package name="experiment" />
         </run>
+
+        <!-- @page dummy-browser Browser Tests
+              @objective Drive a browser on the local agent with tsf-playwright.
+        -->
+        <run>
+            <package name="browser" />
+        </run>
     </session>
 </package>

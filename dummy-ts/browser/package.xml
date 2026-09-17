@@ -1,0 +1,38 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Browser tests</description>
+
+    <!-- @page dummy-browser Browser Tests
+          @objective Check tsf-playwright: a browser on the local agent
+                     driven step by step from a TE test.
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <!-- @page dummy-browser-page_test Static page test
+              @objective Open a static page in Chromium on the agent,
+                         fill a form, click a button and check the result.
+
+              @par Scenario:
+              -# Write the page to a file on the agent.
+              -# Start the Playwright runner and Chromium.
+              -# Open the page and check its title and heading.
+              -# Fill the name, pick an option and click the button.
+              -# Check the text the page produced and count the list items.
+              -# Take a screenshot; it goes to the log as an artifact.
+        -->
+        <run name="page_test">
+            <script name="page_test">
+                <objective>
+                    Drive a static page with tapi_playwright.
+
+                    - The page is a file on the agent, so no web server is needed.
+                    - The runner and Chromium run on the agent as a job.
+
+                    @md
+                </objective>
+            </script>
+        </run>
+    </session>
+</package>

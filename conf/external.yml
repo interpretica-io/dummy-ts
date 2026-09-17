@@ -18,3 +18,8 @@ repositories:
       - tapi_dummy
     agents:
       - dummy_agent
+  - name: tsf_playwright
+    url: https://github.com/interpretica-io/tsf-playwright.git
+    ref: main
+    libs:
+      - tapi_playwright

@@ -9,6 +9,12 @@
     - cm_sys.yml
     - cm_system.yml
 
+# The local agent serves RPCs through ta_rpcs (built by TE_TA_APP in
+# builder.conf); the agent's own RPC server has no job RPCs
+- set:
+    - oid: "/agent:Agt_A/rpcprovider:"
+      value: "ta_rpcs"
+
 - include:
     - cs.conf.local
     - cs.conf.volatile

@@ -21,6 +21,7 @@ test_deps = [
 
 te_libs = [
     'tapi_dummy',
+    'tapi_playwright',
     'tapi_env',
     'tapi_job',
     'tapi_rpc',
@@ -78,3 +79,7 @@ mydir = package_dir
 package_dir = join_paths(mydir, 'experiment')
 package_tests_c = []
 subdir('experiment')
+
+package_dir = join_paths(mydir, 'browser')
+package_tests_c = []
+subdir('browser')
