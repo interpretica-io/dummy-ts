@@ -23,3 +23,27 @@ repositories:
     ref: main
     libs:
       - tapi_playwright
+  - name: tsf_android
+    url: https://github.com/interpretica-io/tsf-android.git
+    ref: main
+    libs:
+      - ta_android
+      - ta_android_conf
+      - rpcs_android
+      - tapi_android
+  - name: tsf_apple
+    url: https://github.com/interpretica-io/tsf-apple.git
+    ref: main
+    libs:
+      - ta_apple
+      - ta_apple_conf
+      - rpcs_apple
+      - tapi_apple
+  - name: tsf_appium
+    url: https://github.com/interpretica-io/tsf-appium.git
+    ref: main
+    libs:
+      - ta_appium
+      - ta_appium_conf
+      - rpcs_appium
+      - tapi_appium

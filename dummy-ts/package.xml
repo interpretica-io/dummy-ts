@@ -62,5 +62,13 @@
         <run>
             <package name="browser" />
         </run>
+
+        <!-- @page dummy-mobile Mobile Tests
+              @objective Drive Android, iOS and Appium TAPIs against stand-in
+                         servers on the local agent.
+        -->
+        <run>
+            <package name="mobile" />
+        </run>
     </session>
 </package>

@@ -1,5 +1,8 @@
 # External repositories pinned by the Test Environment Builder.
 # Commit this file: it makes the build reproducible.
 # Run dispatcher.sh --update-external to move the records on.
+tsf_android https://github.com/interpretica-io/tsf-android.git main 239eb6ca4400e62ba5939ac558efb61b392ceefa
+tsf_appium https://github.com/interpretica-io/tsf-appium.git main e295da56e3bbd8bbc0bea944c900f004f46389f9
+tsf_apple https://github.com/interpretica-io/tsf-apple.git main 3d5711c3e53528d23423958c39d29f7e2506c9d6
 tsf_dummy https://github.com/interpretica-io/tsf-dummy.git v1.1.0 392cab81ddaa925c9128b102e7936b026aaabc8b
 tsf_playwright https://github.com/interpretica-io/tsf-playwright.git main e64546caa2da59d234994bd05b1e9ded8e9b3d0a

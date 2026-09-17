@@ -8,6 +8,9 @@
     - cm_l4_port.yml
     - cm_sys.yml
     - cm_system.yml
+    - cm_android.yml
+    - cm_apple.yml
+    - cm_appium.yml
 
 # The local agent serves RPCs through ta_rpcs (built by TE_TA_APP in
 # builder.conf); the agent's own RPC server has no job RPCs

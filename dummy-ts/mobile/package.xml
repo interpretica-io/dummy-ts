@@ -1,0 +1,64 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Mobile tests</description>
+
+    <!-- @page dummy-mobile Mobile Tests
+          @objective Check tsf-android, tsf-apple and tsf-appium on the local
+                     agent against stand-in servers: no device is attached.
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <!-- @page dummy-mobile-android_test Android test
+              @objective Drive a fake Android device through the adb server
+                         protocol: install, start, tap, type, screenshot, logcat.
+        -->
+        <run name="android_test">
+            <script name="android_test">
+                <objective>
+                    Drive a fake Android device with tapi_android.
+
+                    - A stand-in adb server runs on the agent as a process.
+                    - The device is FAKE0001 with one screen.
+
+                    @md
+                </objective>
+            </script>
+        </run>
+
+        <!-- @page dummy-mobile-apple_test Apple test
+              @objective Check the /agent/apple subtree and the TAPI without a
+                         device or a simulator.
+        -->
+        <run name="apple_test">
+            <script name="apple_test">
+                <objective>
+                    Check tapi_apple on an agent without devices.
+
+                    - The subtree lists no devices and no simulators.
+                    - A handle for an unknown UDID is refused.
+
+                    @md
+                </objective>
+            </script>
+        </run>
+
+        <!-- @page dummy-mobile-appium_test Appium test
+              @objective Drive a fake Appium server: session, find, type, tap,
+                         text, source, execute, screenshot.
+        -->
+        <run name="appium_test">
+            <script name="appium_test">
+                <objective>
+                    Drive a fake Appium server with tapi_appium.
+
+                    - A stand-in WebDriver server runs on the agent as a process.
+                    - The session is a Configurator instance.
+
+                    @md
+                </objective>
+            </script>
+        </run>
+    </session>
+</package>

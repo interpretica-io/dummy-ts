@@ -22,6 +22,9 @@ test_deps = [
 te_libs = [
     'tapi_dummy',
     'tapi_playwright',
+    'tapi_android',
+    'tapi_apple',
+    'tapi_appium',
     'tapi_env',
     'tapi_job',
     'tapi_rpc',
@@ -83,3 +86,7 @@ subdir('experiment')
 package_dir = join_paths(mydir, 'browser')
 package_tests_c = []
 subdir('browser')
+
+package_dir = join_paths(mydir, 'mobile')
+package_tests_c = []
+subdir('mobile')
