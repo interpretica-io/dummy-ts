@@ -34,6 +34,9 @@ RUN apt-get update && \
         libexpat1-dev \
         libcurl4-openssl-dev \
         libglib2.0-dev \
+        libimobiledevice-dev \
+        libplist-dev \
+        libusbmuxd-dev \
         libnetconf2-dev \
         libncurses5 \
         libncurses5-dev \
