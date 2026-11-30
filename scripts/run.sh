@@ -109,6 +109,13 @@ fi
 if [ "${TE_WORKSPACE_DIR}" == "" ] ; then
     export TE_WORKSPACE_DIR="${TE_BUILD}/workspace"
 fi
+# The TE builder keeps its per-platform build trees and the ccache under
+# TE_WORKSPACE_DIR, but only when the directory already exists; otherwise it
+# falls back to /tmp/te_ws_<hash>, which lives inside the --rm container and is
+# discarded, so ccache never hits and every run reconfigures and recompiles
+# from scratch. Create it (a mounted path under TE_BUILD) so the cache
+# survives between runs.
+mkdir -p "${TE_WORKSPACE_DIR}"
 
 TS_CONF_DIRS=
 TS_CONF_DIRS+="\"${TS_TOPDIR}\"/conf:"
