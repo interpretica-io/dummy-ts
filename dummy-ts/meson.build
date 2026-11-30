@@ -21,7 +21,6 @@ test_deps = [
 
 te_libs = [
     'tapi_dummy',
-    'tapi_env',
     'tapi_job',
     'tapi_rpc',
     'rcfrpc',
@@ -34,7 +33,6 @@ te_libs = [
     'logger_ten',
     'ipc',
     'tools',
-    'tapi_tad',
     'ndn',
     'asn',
     'logger_core',
