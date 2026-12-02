@@ -2,6 +2,9 @@
 # anchored so that they cannot swallow a file of the same name that
 # belongs to a test.
 /build/
+# Per-environment build trees (run.sh: build-docker vs build-host)
+/build-docker/
+/build-host/
 /builder.log.*
 /caps/
 /log.txt

@@ -40,9 +40,50 @@ if [ "$is_docker" == "1" ] ; then
     export TE_DOCKER_TAG="dummy-ts-build"
     export TE_DOCKER_MOUNT_PATHS="${TS_TOPDIR}:${TE_BASE}"
     export TE_DOCKER_WORK_DIR="$(pwd)"
-    export TE_DOCKER_ENV="TE_BASE:TS_TOPDIR"
+    export TE_DOCKER_ENV="TE_BASE:TS_TOPDIR:TE_BUILD"
+    # Separate the build tree per environment: the TE workspace hash is derived
+    # from the build path only (not the toolchain), so a docker (Linux) build
+    # and a native build must not share one, or the native run reuses the Linux
+    # build tree (missing /usr/lib/<triple>/libbsd.so, incompatible ninja log,
+    # ...). Propagate build-docker into the container; a native run below uses
+    # build-host.
+    : "${TE_BUILD:=${TS_TOPDIR}/build-docker}"
+    export TE_BUILD
     ${TS_TOPDIR}/scripts/docker_env.sh ${TS_TOPDIR}/scripts/run.sh $@
     exit $?
+fi
+
+# macOS native build needs the brew toolchain ahead of Apple's: Apple's
+# /usr/bin/rpcgen mis-parses tirpc's -M (it wants "-M toolkit", while TE means
+# MT-safe), and Apple's bison 2.3 is too old. Prepend brew bash/bison/
+# rpcsvc-proto (only the prefixes that actually exist) and expose keg-only
+# libxml2/openssl to pkg-config. Guarded to Darwin + brew, so Linux and docker
+# are untouched. Set TE_SKIP_BREW_PATH=1 to opt out.
+if [ "$(uname -s)" = "Darwin" ] && [ -z "${TE_SKIP_BREW_PATH}" ] \
+   && command -v brew >/dev/null 2>&1 ; then
+    for _t in bash bison rpcsvc-proto ; do
+        _p="$(brew --prefix "${_t}" 2>/dev/null)"
+        if [ -n "${_p}" ] && [ -d "${_p}/bin" ] ; then
+            PATH="${_p}/bin:${PATH}"
+        fi
+    done
+    for _l in libxml2 openssl@4 openssl@3 ; do
+        _p="$(brew --prefix "${_l}" 2>/dev/null)"
+        if [ -n "${_p}" ] && [ -d "${_p}/lib/pkgconfig" ] ; then
+            PKG_CONFIG_PATH="${_p}/lib/pkgconfig:${PKG_CONFIG_PATH}"
+        fi
+    done
+    # Non-keg-only brew deps (popt, ...) land in the main prefix, which clang
+    # does not search by default. Expose its include/lib and pkgconfig so a
+    # plain #include <popt.h> and -lpopt resolve.
+    _bp="$(brew --prefix 2>/dev/null)"
+    if [ -n "${_bp}" ] && [ -d "${_bp}/include" ] ; then
+        CPATH="${_bp}/include:${CPATH}"
+        LIBRARY_PATH="${_bp}/lib:${LIBRARY_PATH}"
+        PKG_CONFIG_PATH="${_bp}/lib/pkgconfig:${PKG_CONFIG_PATH}"
+    fi
+    export PATH PKG_CONFIG_PATH CPATH LIBRARY_PATH
+    unset _t _l _p _bp
 fi
 
 if [ -d "${TS_TOPDIR}/../test-environment" ] ; then
@@ -98,8 +139,10 @@ echo "Config is ${TS_CFG}"
 
 if test -z "${TE_BUILD}" ; then
     if test "${TS_TOPDIR}" = "${RUNDIR}" ; then
-        TE_BUILD="${TS_TOPDIR}/build"
-        mkdir -p build
+        # Native (non-docker) build tree, kept separate from build-docker (set
+        # in the docker branch) so the two toolchains never share a workspace.
+        TE_BUILD="${TS_TOPDIR}/build-host"
+        mkdir -p "${TE_BUILD}"
     else
         TE_BUILD="${RUNDIR}"
     fi
@@ -133,14 +176,23 @@ mkdir -p "${TE_TMP}"
 
 export TE_TS_SRC="${TS_TOPDIR}/dummy-ts"
 
-eval "${TE_BASE}/dispatcher.sh ${TS_DEFAULT_OPTS} ${TS_OPTS} " \
+eval "time ${TE_BASE}/dispatcher.sh ${TS_DEFAULT_OPTS} ${TS_OPTS} " \
     "--script=scripts/ta-def"
-if [ "$?" == "0" ] ; then
+ts_status=$?
+if [ "${ts_status}" == "0" ] ; then
     echo OK
 else
     echo FAIL
 fi
 
+# Best-effort copy of the meson build logs out of the TE workspace. These live
+# under TE_WORKSPACE_DIR/te_ws_<hash> (or /tmp/te_ws_<hash> when the builder
+# fell back to /tmp); try both and never let a missing log fail the run.
 mkdir -p ${TS_TOPDIR}/meson-logs
 rm -rf ${TS_TOPDIR}/meson-logs/*
-cp -R /tmp/te_ws*/build/meson-logs/* ${TS_TOPDIR}/meson-logs/
+cp -R "${TE_WORKSPACE_DIR}"/te_ws*/build/meson-logs/* ${TS_TOPDIR}/meson-logs/ 2>/dev/null \
+    || cp -R /tmp/te_ws*/build/meson-logs/* ${TS_TOPDIR}/meson-logs/ 2>/dev/null \
+    || true
+
+# Exit with the test run's result, not the log copy's.
+exit ${ts_status}
