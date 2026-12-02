@@ -54,9 +54,9 @@ main(int argc, char **argv)
         "Experiment dummy test. Three iterations: one passes, one fails "
         "unexpectedly, one fails expectedly (known issue).");
 
-    TEST_STEP("Simulate workload delay");
+    /* EXPERIMENT (uncommitted): workload-delay sleep removed to measure the
+     * run without the deliberate 10-20s idle per iteration. */
     srand((unsigned int)time(NULL));
-    sleep(10 + rand() % 11);
 
     TEST_STEP("Initialize experiment chart");
     tsapi_evo_schart_init(&chart, "Experiment", "Dummy Metric / Scenario",
